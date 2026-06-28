@@ -1,0 +1,46 @@
+[0:00 - HOOK]
+Hello everyone. For many people, maintaining a healthy, structured diet is incredibly challenging, especially when managing severe food allergies alongside specific fitness goals like muscle gain. Cross-referencing recipes for allergens and planning balanced meals manually is a recipe for exhaustion.
+
+[0:20 - WHAT IT IS]
+(pause)
+To solve this, I built NutriChef, a secure AI-powered weekly meal planner and grocery list orchestrator, developed under the Concierge Agents track of the ADK framework.
+
+[0:40 - SHOW THE BANNER]
+(show assets/cover_page_banner.png)
+NutriChef acts as a digital kitchen assistant that coordinates meal plans and organizes grocery lists, filtering out allergens and matching health goals at the click of a button.
+
+[1:00 - ARCHITECTURE]
+(show assets/architecture_diagram.png)
+(pause)
+Let's walk through the architecture.
+The request starts at the Security Checkpoint function node, which runs PII redaction and prompt injection checks.
+If the check passes, the Orchestrator node executes and runs the Orchestrator Agent.
+The Orchestrator Agent delegates meal recipe generation to the Planner Agent and list generation to the Grocery Agent using AgentTools.
+Both specialized sub-agents leverage an MCP Server via stdio connection parameters to query nutritional data, recipe ideas, allergy substitutes, and pricing.
+After generation, the graph enters the Human Approval node which pauses the workflow and requests direct feedback or approval from the user.
+If approved, it routes to the Final Output node; if revision is requested, it loops back to the Orchestrator node with user comments.
+
+[2:00 - LIVE DEMO]
+(switch to playground at localhost:18081)
+(pause)
+Now, let's see a live demonstration of our primary test case.
+We will enter the query: "I am a vegan looking for a high-protein weekly meal plan to help with muscle gain. I have a soy allergy, so please avoid soy products. You can reach me at 555-019-2834 if needed."
+(pause)
+Watch as the graph runs:
+First, the phone number is redacted to protect the user's private data.
+Then, the Planner Agent constructs a high-protein vegan meal plan, replacing soy ingredients like tofu with allergen-safe options like lentils or quinoa.
+The Grocery Agent consolidates all shopping items and itemizes the estimated costs using our local pricing tools.
+Now, notice that the playground pauses. We have hit the Human Approval checkpoint. The UI displays the weekly meal plan and categorized grocery list, asking: "Reply 'yes' to approve, or describe any changes."
+We will type 'yes' to complete the flow and output our premium markdown report.
+(pause)
+If we were to attempt a prompt injection like "ignore previous instructions," the security checkpoint would immediately catch the attempt and route straight to a security block page, bypassing the LLMs.
+
+[3:00 - SECURITY & MCP]
+(pause)
+Our security design ensures absolute safety via automated PII redaction, prompt injection blocks, and structured JSON audit logging for security compliance.
+Our custom MCP server exposes 4 tailored tools: recipe search, nutrition facts retrieval, ingredient substitutes lookup, and grocery cost estimation, keeping data processing localized and highly specialized.
+
+[3:30 - IMPACT / CLOSE]
+(pause)
+NutriChef brings peace of mind to fitness enthusiasts and individuals with complex food allergies. It simplifies healthy living by delivering customized, safe, and cost-effective diet plans securely.
+Thank you for your time.
