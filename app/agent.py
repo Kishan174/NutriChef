@@ -150,18 +150,19 @@ async def orchestrator_node(ctx: Context) -> str:
     
     # Call the orchestrator agent with a retry block for robustness
     response = None
-    max_retries = 3
+    max_retries = 8
     for attempt in range(max_retries):
         try:
             logger.info(f"Running orchestrator agent (attempt {attempt + 1}/{max_retries})...")
             response = await ctx.run_node(orchestrator_agent, node_input=prompt)
             break
-        except (ServerError, Exception) as e:
+        except Exception as e:
             if attempt == max_retries - 1:
                 logger.error(f"Orchestrator failed after {max_retries} attempts: {e}")
                 raise e
-            wait_time = 5 * (attempt + 1)
-            logger.warning(f"Orchestrator execution attempt {attempt + 1} failed with error: {e}. Retrying in {wait_time}s...")
+            import random
+            wait_time = 8 * (attempt + 1) + random.uniform(1, 4)
+            logger.warning(f"Orchestrator execution attempt {attempt + 1} failed with error: {e}. Retrying in {wait_time:.1f}s...")
             await asyncio.sleep(wait_time)
     
     # Store results in state
